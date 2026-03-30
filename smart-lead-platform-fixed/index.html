@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeadVault 智能客户资料库</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <div class="brand-badge">LV</div>
+          <div>
+            <h1>LeadVault</h1>
+            <p>智能客户资料库系统</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="dashboard">总览</button>
+          <button class="nav-btn" data-view="leads">顾客名单</button>
+          <button class="nav-btn" data-view="pipeline">跟进管道</button>
+          <button class="nav-btn" data-view="tasks">今日任务</button>
+          <button class="nav-btn" data-view="settings">数据工具</button>
+        </nav>
+
+        <div class="sidebar-card">
+          <h3>系统重点</h3>
+          <ul>
+            <li>登记顾客资料</li>
+            <li>分类待预约 / 已预约 / 成交</li>
+            <li>自动统计成功率</li>
+            <li>浏览器本地储存</li>
+            <li>可直接部署到 Vercel</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Commercial CRM Prototype</p>
+            <h2 id="pageTitle">总览</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="loadSampleBtn" class="secondary-btn">载入示范资料</button>
+            <button id="exportBtn" class="primary-btn">导出 CSV</button>
+          </div>
+        </header>
+
+        <section class="panel active" id="view-dashboard">
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="content-grid two-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>快捷新增顾客</h3>
+                  <p>先登记基础资料，再安排后续跟进。</p>
+                </div>
+              </div>
+
+              <form id="leadForm" class="form-grid">
+                <label>
+                  店名 / 顾客名
+                  <input name="name" placeholder="例如：宏发五金" required />
+                </label>
+                <label>
+                  建议称呼
+                  <input name="contactName" placeholder="例如：陈老板" />
+                </label>
+                <label>
+                  电话号码
+                  <input name="phone" placeholder="例如：0161234567" required />
+                </label>
+                <label>
+                  地区
+                  <input name="region" placeholder="例如：Skudai" required />
+                </label>
+                <label>
+                  行业
+                  <input name="industry" placeholder="例如：五金 / 餐饮" required />
+                </label>
+                <label>
+                  来源
+                  <select name="source">
+                    <option value="Google Maps">Google Maps</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Walk-in">Walk-in</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Manual">Manual</option>
+                  </select>
+                </label>
+                <label>
+                  跟进日期
+                  <input type="date" name="followUpDate" />
+                </label>
+                <label>
+                  状态
+                  <select name="status">
+                    <option value="new">待联系</option>
+                    <option value="contacted">已联系</option>
+                    <option value="appointment">已预约</option>
+                    <option value="closed">已成交</option>
+                    <option value="lost">未成交</option>
+                  </select>
+                </label>
+                <label class="full-span">
+                  备注
+                  <textarea name="notes" rows="4" placeholder="例如：适合晚上 WhatsApp，老板通常 5pm 后有空"></textarea>
+                </label>
+                <div class="full-span form-actions">
+                  <button type="submit" class="primary-btn">新增进系统</button>
+                  <button type="reset" class="ghost-btn">清空</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>最近跟进名单</h3>
+                  <p>优先处理今天或逾期的 follow up。</p>
+                </div>
+              </div>
+              <div id="dueList" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="view-leads">
+          <div class="card">
+            <div class="card-head split">
+              <div>
+                <h3>顾客名单总表</h3>
+                <p>可按关键字、地区、状态筛选。</p>
+              </div>
+              <div class="filters">
+                <input id="searchInput" placeholder="搜寻店名 / 电话 / 行业" />
+                <input id="regionFilter" placeholder="地区筛选" />
+                <select id="statusFilter">
+                  <option value="all">全部状态</option>
+                  <option value="new">待联系</option>
+                  <option value="contacted">已联系</option>
+                  <option value="appointment">已预约</option>
+                  <option value="closed">已成交</option>
+                  <option value="lost">未成交</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>店名</th>
+                    <th>称呼</th>
+                    <th>电话</th>
+                    <th>地区</th>
+                    <th>行业</th>
+                    <th>状态</th>
+                    <th>跟进日</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="leadTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="view-pipeline">
+          <div class="pipeline-grid" id="pipelineGrid"></div>
+        </section>
+
+        <section class="panel" id="view-tasks">
+          <div class="content-grid two-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>今日重点</h3>
+                  <p>系统自动抓出最该先做的动作。</p>
+                </div>
+              </div>
+              <div id="todayTasks" class="stack-list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>推荐 WhatsApp 开场</h3>
+                  <p>复制后可直接微调使用。</p>
+                </div>
+              </div>
+              <div class="template-box" id="templateBox"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="view-settings">
+          <div class="content-grid two-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>数据管理</h3>
+                  <p>本系统会自动保存在浏览器 localStorage。</p>
+                </div>
+              </div>
+              <div class="stack-actions">
+                <button id="downloadJsonBtn" class="secondary-btn">导出 JSON 备份</button>
+                <label class="upload-box">
+                  汇入 JSON 备份
+                  <input id="importJsonInput" type="file" accept="application/json" hidden />
+                </label>
+                <button id="resetBtn" class="danger-btn">恢复示范资料</button>
+                <button id="clearBtn" class="ghost-btn">清空全部资料</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h3>部署说明</h3>
+                  <p>这个版本不需要 npm install，也不需要 build。</p>
+                </div>
+              </div>
+              <ol class="steps-list">
+                <li>把整个 folder 上传到 GitHub。</li>
+                <li>在 Vercel 导入该 repo。</li>
+                <li>Framework Preset 选 <strong>Other</strong>。</li>
+                <li>Build Command 留空。</li>
+                <li>Output Directory 留 <strong>.</strong> 或留空。</li>
+                <li>点击 Deploy。</li>
+              </ol>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="dueItemTemplate">
+      <article class="list-item">
+        <div>
+          <h4></h4>
+          <p class="muted"></p>
+        </div>
+        <span class="status-chip"></span>
+      </article>
+    </template>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
